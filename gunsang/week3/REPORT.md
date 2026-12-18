@@ -129,7 +129,7 @@ CVSS를 그대로 쓰지 않고, 이 라이브러리가 README.md:8-15에서 약
 3. 검증 측(`PdfWatermarkInspector.java:121-128`)은 복호화한 `wrap`에서 `doc`를 읽어 body 재구성에 같은 순서로 넣어야 서명이 맞는다. 페이로드 형식이 바뀌므로 `v`를 2로 올리고, 기존 v1 페이로드를 거부할지 "문서 바인딩 없음"으로 표시할지 정한다.
 4. `PdfVerificationUtil.verifyDetailed`에 "기대 원본 해시"를 받는 오버로드를 추가해, 서명 검증을 통과한 `doc`와 다르면 `Result.fail("DOCUMENT_MISMATCH")`를 반환한다.
 5. **전제**: 이식 방지는 호출자가 검증 대상 문서의 기대 원본 해시를 **신뢰할 수 있는 경로**(예: 발급 시점에 서버 DB에 문서 ID와 함께 저장한 값)로 확보해 넘길 때만 성립한다. 워터마킹된 결과물은 원본과 바이트가 달라 결과물에서 해시를 다시 계산해 비교할 수 없고, 기대 해시 없이 `doc`가 "들어 있는지"만 확인하면 이식된 페이로드도 그대로 통과한다.
-6. **남는 한계 (같은 원본의 수령인끼리)**: 같은 원본을 여러 수령인에게 발급하면 `doc` 값이 모두 같으므로, 수령인 A가 B에게 발급된 배포본의 `/_k1` 스트림을 자기 사본에 옮기는 교체는 이 조치로 막지 못한다(`DOCUMENT_MISMATCH`가 나지 않는다). 이 경우는 문서 해시가 아니라 발급 기록으로만 통제할 수 있다. 발급 시 `nonce → (수령인, 원본 해시, 최종 배포 파일의 SHA-256, 발급 시각)`을 서버에 저장하고, 검증 결과의 `nonce`를 이 기록과 대조해 귀속을 확정한다. 회수한 파일의 해시가 해당 `nonce`의 최종 배포 파일 해시와 다르면 워터마크가 교체·이식됐을 가능성이 있다고 보고 자동 귀속하지 않는다.
+6. **남는 한계 (같은 원본의 수령인끼리)**: 같은 원본을 여러 수령인에게 발급하면 `doc` 값이 모두 같으므로, 수령인 A가 B에게 발급된 배포본의 `/_k1` 스트림을 자기 사본에 옮기는 교체는 이 조치로 막지 못한다(`DOCUMENT_MISMATCH`가 나지 않는다). 이 경우는 문서 해시가 아니라 발급 기록으로만 통제할 수 있다. 발급 시 `nonce → (수령인, 원본 해시, 최종 배포 파일의 SHA-256, 발급 시각)`을 서버에 저장하고, 검증 결과의 `nonce`를 이 기록과 대조해 귀속을 확정한다. 다만 현재 코드는 발급하는 쪽에 `nonce`를 돌려주지 않는다. `nonce`는 `WatermarkPayload.java:31`에서 내부적으로 만들어지고 `buildPayload`는 암호문 `byte[]`만 반환하며(`:61`), `WatermarkResult`에는 `pdfBytes`와 `ownerPassword`만 있다(`WatermarkResult.java:4-5`). 따라서 발급 시점에 `nonce`를 얻으려면 `WatermarkResult`가 `nonce`도 함께 돌려주도록 API를 바꾸거나, 발급 직후 결과물을 `PdfVerificationUtil.verifyDetailed`로 읽어 `Result.getNonce()`(`PdfVerificationUtil.java:86`) 값을 기록한다. 회수한 파일의 해시가 해당 `nonce`의 최종 배포 파일 해시와 다르면 워터마크가 교체·이식됐을 가능성이 있다고 보고 자동 귀속하지 않는다.
 7. 위 조치는 **다른 문서로의 이식**만 막는다. 본문 변조까지 검출하려면 PDF 전자서명(PDFBox `PDSignature`)을 별도로 적용해야 한다. `README.md:15`의 문구도 "페이로드 무결성 확인"으로 바로잡는다.
 
 ---
@@ -195,7 +195,7 @@ CVSS를 그대로 쓰지 않고, 이 라이브러리가 README.md:8-15에서 약
    // KurbyPdf.java:21 (삽입 경로, password 없음)
    doc = PDDocument.load(bin, MemoryUsageSetting.setupMainMemoryOnly(MAX_PDF_MEMORY));
    ```
-   이 상한은 JVM 힙 안의 scratch 버퍼에 걸리고, `load(InputStream, …)`는 입력 PDF 자체도 같은 버퍼에 먼저 복사한다(`PDDocument.java:1228-1231`). 따라서 `MAX_PDF_MEMORY`는 가용 힙보다 충분히 작게 잡아야 힙보다 상한이 먼저 걸린다. 256MB는 예시 값이며, 동시 요청 수를 곱한 값이 힙을 넘지 않도록 조정한다. 상한을 넘으면 `IOException`이 나 `PdfVerificationUtil.java:53`에서 잡힌다. `setupMixed(long)` 1인자 형태는 임시 파일이 무제한이라(`MemoryUsageSetting.java:145-148`) 2인자 형태를 쓴다.
+   이 상한은 JVM 힙 안의 scratch 버퍼에 걸리고, `load(InputStream, …)`는 입력 PDF 자체도 같은 버퍼에 먼저 복사한다(`PDDocument.java:1228-1231`). 따라서 `MAX_PDF_MEMORY`는 가용 힙보다 충분히 작게 잡아야 힙보다 상한이 먼저 걸린다. 256MB는 예시 값이며, 동시 요청 수를 곱한 값이 힙을 넘지 않도록 조정한다. 상한을 넘으면 `IOException`이 난다. 검증 경로에서는 이 예외가 `PdfVerificationUtil.java:53`에서 잡혀 `Result.fail`이 되지만, 삽입 경로의 `KurbyPdf.watermark`는 `finally`로 `doc`과 `bin`을 닫은 뒤 `throws Exception`(`KurbyPdf.java:13`)에 따라 예외를 호출자에게 그대로 전달하므로 호출자가 직접 처리해야 한다. `setupMixed(long)` 1인자 형태는 임시 파일이 무제한이라(`MemoryUsageSetting.java:145-148`) 2인자 형태를 쓴다.
 2. 보조로 `PdfWatermarkInspector.java:84-90` 읽기 루프에 상한을 둔다(이것만으로는 `:83` 디코드를 막지 못한다). 서로 다른 `/_k1` 스트림 개수에도 상한을 둔다.
 3. `PdfVerificationUtil.java:33`, `KurbyPdf.java:14`에 입력 PDF 최대 크기 검사를 추가한다.
 4. 검증을 별도 프로세스/제한된 힙에서 돌리도록 README에 안내한다.
