@@ -56,7 +56,7 @@ Info     ■■                    2
 ### V-01 🔴 가짜 워터마크 하나로 검증 전체를 실패시킴 (안티 포렌식 DoS)
 
 - **위치:** `PdfWatermarkInspector.extractFirst` → `extractAll`(getList.get(0)) 및 `decryptAndVerify` (`PdfWatermarkInspector.java:31-34, 96-105`), `PdfVerificationUtil.verifyDetailed:53-55`
-- **설명:** `extractAll`은 페이지의 XObject를 순회하며 워터마크를 모읍니다. `extractFirst`는 그중 **첫 번째 하나**만 복호·검증합니다. 그런데 복호 단계(`c.doFinal(ct)`)에서 AES-GCM 태그가 맞지 않으면 `AEADBadTagException`이 던져지고, `verifyDetailed`는 이를 `EXCEPTION:…`으로 잡아 **전체를 실패** 처리합니다. 즉 공격자가 복호 불가능한 쓰레기 스트림을 가진 가짜 워터마크 하나를 문서 앞쪽에 끼워 넣으면, 뒤에 있는 진짜 워터마크를 보기도 전에 검증이 실패합니다.
+- **설명:** 원인은 두 동작이 겹친 것입니다. (1) **후보 처리 중 예외가 검증 전체로 전파됨:** `extractAll`은 페이지의 XObject를 순회하면서 워터마크 후보를 찾을 때마다 바로 복호·검증합니다(`PdfWatermarkInspector.java:64-66`). 복호 단계(`c.doFinal(ct)`)에서 AES-GCM 태그가 맞지 않으면 `AEADBadTagException`이 던져져 순회가 중단되고, 이 예외가 `extractFirst`를 거쳐 `verifyDetailed`까지 올라가 `EXCEPTION:…`으로 **전체 실패** 처리됩니다. (2) **첫 결과만 선택:** `extractFirst`는 순회가 끝난 뒤 결과 목록의 첫 항목만 돌려줍니다(33행). 즉 공격자가 복호 불가능한 쓰레기 스트림을 가진 가짜 워터마크 하나를 끼워 넣으면, 문서 맨 앞이 아니어도 진짜 워터마크가 있는데 검증이 실패합니다.
 - **재현(S4):** 진짜 워터마크가 있는 문서(`valid=true`)에 64바이트 랜덤 페이로드를 가진 FormXObject를 페이지 리소스 맨 앞에 삽입.
   ```
   before: valid=true  reason=null  claims={uid=alice}
@@ -64,7 +64,7 @@ Info     ■■                    2
   ```
 - **영향:** 유출자가 자기 문서의 워터마크를 "무력화"할 수 있습니다. 워터마크가 멀쩡히 들어 있는데도 검증 시스템은 "검증 실패/워터마크 없음"으로 판단하므로, 추적 기능 자체가 쓸모없어집니다. 키가 전혀 필요 없습니다.
 - **조치 방안(현재 소스 기준):**
-  1. **첫 번째가 아니라 전부를 검증**합니다. `verifyDetailed`가 `extractAll`을 호출해, 하나라도 서명이 유효하면 성공으로 처리합니다.
+  1. **첫 번째가 아니라 전부를 검증**합니다. `verifyDetailed`는 지금처럼 `extractFirst`를 호출하고, `extractFirst`가 `extractAll`이 모은 결과 중 서명이 유효한 첫 항목을 골라 반환합니다. 하나라도 유효하면 성공으로 처리됩니다.
   2. 개별 워터마크의 복호 실패를 "그 워터마크만 무시"로 바꿉니다. `decryptAndVerify`가 예외를 던지는 대신 `signatureValid=false`인 결과를 반환하거나, `extractAll`이 복호 실패 스트림을 건너뛰도록 합니다.
   - 상세 코드는 §6 패치 참조.
 
@@ -174,7 +174,7 @@ Info     ■■                    2
 - **위치:** `PdfWatermarkInspector.decryptAndVerify:134-135`
 - **설명:** `Base64.getDecoder().decode(sigB64)`는 `sig`가 잘못된 Base64면 `IllegalArgumentException`을 던집니다. 복호가 성공한(=AES 키를 아는) 경우에만 도달하므로 위험도는 낮지만, 예외가 상위로 전파돼 "검증 실패" 대신 "예외"로 표시됩니다.
 - **영향:** 낮음(키를 알아야 도달).
-- **조치 방안:** `sig` 디코딩을 try/catch로 감싸 실패 시 `signatureValid=false`로 처리합니다.
+- **조치 방안:** `sig` 디코딩 실패를 해당 워터마크 하나의 실패로 국한합니다. §6 패치 1은 워터마크별 try/catch로 이 예외를 잡아 그 항목을 무효로 보고 건너뜁니다(결과 목록에 넣지 않음). 실패한 항목도 결과에 남겨야 한다면 `decryptAndVerify` 안에서 디코딩을 try/catch로 감싸 `signatureValid=false`로 반환하는 방법도 있습니다.
 
 ### V-12 ⚪ 의존성: jackson-databind 2.17.1 공개 권고 다수
 
@@ -217,7 +217,7 @@ Info     ■■                    2
 
 ## 6. 조치 코드(현재 소스 기준 diff)와 재검증
 
-아래 패치는 검증 경로의 High/Medium 항목(V-01, V-06, V-08, V-10, V-11)을 한 번에 처리합니다. 원본 사본에 적용해 PoC를 다시 실행했습니다.
+아래 패치는 검증 경로 항목(Critical V-01, Medium V-06·V-08, Low V-09·V-10·V-11)을 한 번에 처리합니다. 원본 사본에 적용해 PoC를 다시 실행했습니다.
 
 <details>
 <summary>패치 1 — PdfWatermarkInspector: 전수 검증 + 실패 격리 + 직접 해제 상한</summary>
@@ -414,7 +414,7 @@ Info     ■■                    2
 | 5 | 통계와 본문 ID 개수 일치 여부 | Critical1/High3/Medium4/Low3/Info2 = 13건, §1 표와 §3 항목 수 일치 확인 |
 | 6 | 의존성 버전·커밋 해시 등 사실관계 | 분석 커밋 `74d3aed`, PDFBox 2.0.30/Jackson 2.17.1을 `build.gradle.kts`와 대조 확인 |
 
-**검토 결론:** High 이상 항목(V-01, V-02~V-04, V-05)은 모두 재현 또는 코드 근거로 뒷받침됩니다. §6 패치는 검증 경로 결함(V-01/V-06/V-09~V-11)을 실제로 막으면서 정상 동작을 유지함을 재검증했습니다. V-08 후보 수 상한은 코드 검토로만 확인했습니다. 설계축 결함(문서 바인딩·비대칭 전환)은 후속 과제로 명확히 분리했습니다.
+**검토 결론:** High 이상 항목(Critical V-01, High V-02~V-04)과 Medium V-05는 모두 재현 또는 코드 근거로 뒷받침됩니다. §6 패치가 V-01(S4), V-06(S8), V-09(S7)을 막으면서 정상 동작(S0, 원본 테스트)을 유지하는 것은 PoC 재실행으로 확인했습니다. V-10·V-11(실패 항목 격리)과 V-08(후보 수 상한)은 코드 검토로만 확인했습니다. 설계축 결함(문서 바인딩·비대칭 전환)은 후속 과제로 명확히 분리했습니다.
 
 ---
 
