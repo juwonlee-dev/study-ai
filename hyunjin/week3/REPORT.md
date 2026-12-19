@@ -232,7 +232,7 @@ Info     ■■                    2
 +import org.apache.pdfbox.cos.COSName;
  import org.apache.pdfbox.cos.COSStream;
 @@
--import java.io.ByteArrayInputStream;
+ import java.io.ByteArrayInputStream;
  import java.io.ByteArrayOutputStream;
 +import java.io.IOException;
  import java.io.InputStream;
