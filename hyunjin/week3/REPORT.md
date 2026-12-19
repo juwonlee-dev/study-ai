@@ -149,7 +149,7 @@ Info     ■■                    2
 - **설명:** 페이지·XObject 수에 제한이 없어, 워터마크처럼 생긴 FormXObject를 수천 개 넣은 PDF는 검증 시 과도한 반복·메모리를 유발합니다. V-06과 결합하면 증폭됩니다.
 - **재현:** 코드 경로 분석 기반(별도 대량 PoC는 생략). `extractAll`은 `seen` 집합에 모든 스트림을 보관하며 무제한 순회합니다.
 - **영향:** 중간 규모의 자원 소모 DoS.
-- **조치 방안:** 검사하는 워터마크 후보 수에 상한(예: 64개)을 두고 초과 시 중단합니다. `extractFirst`를 쓰는 검증 경로는 유효 워터마크 1개를 찾으면 조기 종료합니다.
+- **조치 방안:** 문서 전체에서 읽기·복호를 **시도한** 워터마크 후보 수에 상한(예: 64개)을 두고, 초과하면 순회를 멈춥니다. 성공한 결과 수로 세면 읽기·복호에 실패한 후보는 세지 않으므로 깨진 후보를 대량으로 넣으면 상한이 동작하지 않습니다. `extractFirst`를 쓰는 검증 경로는 유효 워터마크 1개를 찾으면 조기 종료합니다. `_k1`이 없는 페이지·XObject의 순회 자체는 이 상한으로 막지 못하므로, 필요하면 페이지 수 상한을 별도로 둡니다.
 
 ### V-09 🟢 키 길이·형식 검증 없음
 
@@ -252,7 +252,6 @@ Info     ■■                    2
      }
 @@
                  for (COSName name : res.getXObjectNames()) {
-+                    if (out.size() >= MAX_WATERMARKS) break;
                      PDXObject xo = res.getXObject(name);
                      if (xo instanceof PDFormXObject) {
                          PDFormXObject form = (PDFormXObject) xo;
@@ -260,6 +259,9 @@ Info     ■■                    2
                          if (wm instanceof COSStream) {
                              COSStream stream = (COSStream) wm;
                              if (!seen.contains(stream)) {
++                                // 시도한 후보 수 상한(V-08). seen에는 읽기·복호를 시도한 후보가
++                                // 성공·실패와 관계없이 모두 들어가므로, 실패한 후보도 센다.
++                                if (seen.size() >= MAX_WATERMARKS) return out;
                                  seen.add(stream);
 -                                byte[] enc = streamToBytes(stream);
 -                                DecodedWatermark rec = decryptAndVerify(enc, hmacKey, aesKey);
@@ -392,6 +394,8 @@ Info     ■■                    2
 
 > 2차 검토에서 **1차 패치(createInputStream 복사 루프에만 상한)를 실제로 적용·실행해 보니 S8이 여전히 OOM**이었습니다. PDFBox가 스트림을 돌려주기 전에 전부 해제하기 때문입니다. 위 패치는 이를 바로잡아 `createRawInputStream` + 상한 `Inflater`로 직접 해제하도록 고친 **재검증 완료본**입니다.
 
+> V-08 상한은 리뷰(2026-11-24) 지적에 따라 결과 목록 크기(`out.size()`) 대신 시도한 후보 수(`seen.size()`)로 세도록 고쳤습니다. 이 수정은 코드 검토로만 확인했고, 위 재검증 표의 실행에는 포함되지 않습니다(V-08 대량 후보 PoC는 처음부터 실행하지 않았습니다).
+
 > V-02/V-03/V-04/V-05(문서 바인딩·비대칭 서명)는 설계 변경이 필요해 이번 diff에는 포함하지 않았습니다. §3의 각 조치 방안과 §5 우선순위에 방향을 제시했습니다.
 
 ---
@@ -410,7 +414,7 @@ Info     ■■                    2
 | 5 | 통계와 본문 ID 개수 일치 여부 | Critical1/High3/Medium4/Low3/Info2 = 13건, §1 표와 §3 항목 수 일치 확인 |
 | 6 | 의존성 버전·커밋 해시 등 사실관계 | 분석 커밋 `74d3aed`, PDFBox 2.0.30/Jackson 2.17.1을 `build.gradle.kts`와 대조 확인 |
 
-**검토 결론:** High 이상 항목(V-01, V-02~V-04, V-05)은 모두 재현 또는 코드 근거로 뒷받침됩니다. §6 패치는 검증 경로 결함(V-01/V-06/V-08~V-11)을 실제로 막으면서 정상 동작을 유지함을 재검증했습니다. 설계축 결함(문서 바인딩·비대칭 전환)은 후속 과제로 명확히 분리했습니다.
+**검토 결론:** High 이상 항목(V-01, V-02~V-04, V-05)은 모두 재현 또는 코드 근거로 뒷받침됩니다. §6 패치는 검증 경로 결함(V-01/V-06/V-09~V-11)을 실제로 막으면서 정상 동작을 유지함을 재검증했습니다. V-08 후보 수 상한은 코드 검토로만 확인했습니다. 설계축 결함(문서 바인딩·비대칭 전환)은 후속 과제로 명확히 분리했습니다.
 
 ---
 
