@@ -1,0 +1,111 @@
+diff --git a/profile.html (변경 전) b/profile.html (변경 후)
+index 9696f48..8298ccd 100644
+--- a/profile.html (변경 전)
++++ b/profile.html (변경 후)
+@@ -6,11 +6,11 @@
+   <title>최대준 프로필</title>
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+-  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
++  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+   <style>
+     :root {
+-      --bg: #fdf3c8;
+-      --bg-bottom: #fdf1bd;
++      --bg: #dcecfb;
++      --bg-bottom: #d3e6fa;
+       --card: #fbf9ed;
+       --line: #f6e3a6;
+       --row-label: #fdf5cd;
+@@ -29,8 +29,8 @@
+ 
+     body {
+       min-height: 100vh;
+-      background: #f3e6b4;
+-      font-family: "Gowun Dodum", "Malgun Gothic", sans-serif;
++      background: #b9d7f5;
++      font-family: "Noto Sans KR", "Malgun Gothic", sans-serif;
+       color: var(--ink);
+       display: flex;
+       justify-content: center;
+@@ -60,7 +60,7 @@
+     .hero-text { position: relative; z-index: 2; width: 58%; padding-top: 22px; }
+ 
+     .hello {
+-      font-family: "Jua", sans-serif;
++      font-family: "Noto Sans KR", sans-serif;
+       font-size: 42px;
+       line-height: 1.1;
+       margin-left: 70px;
+@@ -69,7 +69,7 @@
+     .name {
+       position: relative;
+       display: inline-block;
+-      font-family: "Jua", sans-serif;
++      font-family: "Noto Sans KR", sans-serif;
+       font-size: 74px;
+       font-weight: normal;
+       line-height: 1.05;
+@@ -99,7 +99,7 @@
+       padding: 10px 24px;
+       background: var(--pill);
+       border-radius: 999px;
+-      font-family: "Jua", sans-serif;
++      font-family: "Noto Sans KR", sans-serif;
+       font-size: 22px;
+       white-space: nowrap;
+     }
+@@ -121,7 +121,7 @@
+       right: 0;
+       top: 96px;
+       z-index: 2;
+-      font-family: "Gaegu", cursive;
++      font-family: "Noto Sans KR", sans-serif;
+       font-size: 21px;
+       line-height: 1.05;
+       color: var(--brown);
+@@ -142,7 +142,7 @@
+       display: flex;
+       align-items: center;
+       gap: 10px;
+-      font-family: "Jua", sans-serif;
++      font-family: "Noto Sans KR", sans-serif;
+       font-size: 32px;
+       font-weight: normal;
+       margin-bottom: 16px;
+@@ -221,7 +221,7 @@
+       background: var(--pill-soft);
+       border-radius: 999px;
+       padding: 9px 6px;
+-      font-family: "Jua", sans-serif;
++      font-family: "Noto Sans KR", sans-serif;
+       font-size: 15px;
+       white-space: nowrap;
+     }
+@@ -235,7 +235,7 @@
+       padding: 10px 14px;
+       background: linear-gradient(90deg, transparent, var(--pill-soft) 6%, var(--pill-soft) 94%, transparent);
+       border-radius: 10px;
+-      font-family: "Gaegu", cursive;
++      font-family: "Noto Sans KR", sans-serif;
+       font-size: 18px;
+       text-align: center;
+       white-space: nowrap;
+@@ -259,7 +259,7 @@
+       display: flex;
+       align-items: center;
+       gap: 16px;
+-      font-family: "Jua", sans-serif;
++      font-family: "Noto Sans KR", sans-serif;
+       font-size: 26px;
+       color: var(--brown);
+     }
+@@ -284,7 +284,7 @@
+ 
+     /* ---------- 추가 기능: 버튼 ---------- */
+     .toggle-btn {
+-      font-family: "Jua", sans-serif;
++      font-family: "Noto Sans KR", sans-serif;
+       font-size: 15px;
+       padding: 6px 14px;
+       border: 2px solid var(--line);
