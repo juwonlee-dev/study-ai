@@ -11,7 +11,7 @@
         --navy: #142f5c;
         --blue: #1366e8;
         --muted: #52688a;
-        --cyan: #08afd4;
+        --cyan: #0a7f9c;
         --surface: rgba(255, 255, 255, 0.9);
         font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
           "Malgun Gothic", "Noto Sans KR", sans-serif;
@@ -23,6 +23,7 @@
         margin: 0;
         color: var(--navy);
         word-break: keep-all;
+        overflow-wrap: anywhere;
         background:
           radial-gradient(circle at 91% 8%, rgba(81, 111, 255, 0.28), transparent 27%),
           radial-gradient(circle at 3% 91%, rgba(81, 163, 255, 0.26), transparent 25%),
@@ -188,6 +189,18 @@
         color: var(--blue);
         font-size: 42px;
         font-weight: 800;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
       }
 
       .facts {
@@ -415,9 +428,6 @@
         .closing { margin-top: 24px; padding: 22px 15px; font-size: 17px; border-radius: 21px; }
       }
 
-      @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after { scroll-behavior: auto !important; }
-      }
     </style>
   </head>
   <body>
@@ -432,12 +442,15 @@
         <div class="identity-art" aria-hidden="true"><span class="monogram">KB</span></div>
       </header>
 
-      <dl class="facts" aria-label="기본 정보">
-        <div><dt>생년월일</dt><dd>1995.11.06</dd></div>
-        <div><dt>성별</dt><dd>여성</dd></div>
-        <div><dt>직업·역할</dt><dd>풀스택 개발자</dd></div>
-        <div><dt>MBTI</dt><dd>ENTJ</dd></div>
-      </dl>
+      <section aria-labelledby="facts-title">
+        <h2 id="facts-title" class="visually-hidden">기본 정보</h2>
+        <dl class="facts">
+          <div><dt>생년월일</dt><dd>1995.11.06</dd></div>
+          <div><dt>성별</dt><dd>여성</dd></div>
+          <div><dt>직업·역할</dt><dd>풀스택 개발자</dd></div>
+          <div><dt>MBTI</dt><dd>ENTJ</dd></div>
+        </dl>
+      </section>
 
       <section class="skills" aria-labelledby="skills-title">
         <div class="section-heading">
