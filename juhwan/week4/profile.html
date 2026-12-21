@@ -86,7 +86,7 @@
 </style>
 </head>
 <body>
-  <button type="button" class="theme-toggle" aria-pressed="false">라이트 모드</button>
+  <button type="button" class="theme-toggle">라이트 모드</button>
   <main class="card">
     <div class="avatar" aria-hidden="true">허</div>
     <section class="info">
@@ -110,7 +110,6 @@
     function renderToggle() {
       const isLight = document.documentElement.dataset.theme === 'light';
       toggle.textContent = isLight ? '다크 모드' : '라이트 모드';
-      toggle.setAttribute('aria-pressed', String(isLight));
     }
 
     toggle.addEventListener('click', () => {

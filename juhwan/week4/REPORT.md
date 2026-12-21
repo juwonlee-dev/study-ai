@@ -29,7 +29,7 @@
 
 | 기준 | 내용 | 검증 방법 |
 |---|---|---|
-| C1 | 클릭하면 `html[data-theme]`, 배경·글자색, 버튼 문구, `aria-pressed`가 바뀐다 | Playwright로 클릭한 뒤 계산된 스타일과 속성 비교 |
+| C1 | 클릭하면 `html[data-theme]`, 배경·글자색, 버튼 문구가 바뀐다 | Playwright로 클릭한 뒤 계산된 스타일과 속성 비교 |
 | C2 | 새로고침해도 선택이 유지된다 | 라이트로 바꾸고 새로고침, 다크로 되돌리고 새로고침 |
 | C3 | 저장값이 없으면 원본(Week2)과 똑같다 | 두 파일에서 요소 8개의 `color`·`background-image`·`border-top-color` 비교 |
 
@@ -60,7 +60,7 @@
 +    background: var(--bg);
 +  .theme-toggle { position: fixed; top: 24px; right: 24px; min-height: 44px; ... }
  ...
-+  <button type="button" class="theme-toggle" aria-pressed="false">라이트 모드</button>
++  <button type="button" class="theme-toggle">라이트 모드</button>
 +  <script> ... 클릭 시 data-theme 전환과 localStorage 저장, renderToggle() ... </script>
 ```
 
@@ -68,10 +68,12 @@
 
 | 기준 | 결과 | 근거 (Playwright 출력) |
 |---|---|---|
-| C1 | 통과 | 클릭 후 `[ 'light', '다크 모드', 'true', 'light' ]` (상태, 버튼 문구, aria-pressed, 저장값). body가 `rgb(255,255,255)` + 보라 그라데이션에서 `rgb(30,27,75)` + 연보라 그라데이션으로 바뀜 |
+| C1 | 통과 | 클릭 후 `[ 'light', '다크 모드', 'light' ]` (상태, 버튼 문구, 저장값). body가 `rgb(255,255,255)` + 보라 그라데이션에서 `rgb(30,27,75)` + 연보라 그라데이션으로 바뀜 |
 | C2 | 통과 | 새로고침 후 `[ 'light', '다크 모드' ]`, 다크로 되돌리고 새로고침 후 `[ '(없음)', '라이트 모드', 'dark' ]` |
 | C3 | 통과 | `원본과 계산된 스타일 일치: 8/8` |
 | 추가 | 통과 | Tab으로 버튼에 포커스, Enter로 전환. 모바일 390px에서 버튼 아래 끝 68px, 카드 위 끝 99px라 겹치지 않음. 페이지 오류 없음 |
+
+PR 리뷰 반영: 처음에는 버튼에 `aria-pressed`를 함께 붙였다. 그런데 버튼 문구는 "누르면 바뀔 테마"(라이트 상태에서 `다크 모드`)를 가리키고 `aria-pressed="true"`는 그 문구가 켜져 있다는 뜻이어서, 스크린 리더에는 반대 상태가 전달됐다. 문구를 바꾸는 방식은 유지하고 `aria-pressed`를 뺐다. 이후 C1~C3와 키보드 확인을 다시 실행해 모두 통과했다(C3 `8/8`, 페이지 오류 0).
 
 ## 5. 디자인 변경과 체크포인트 복원
 
