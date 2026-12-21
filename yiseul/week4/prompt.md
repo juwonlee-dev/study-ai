@@ -381,5 +381,82 @@ prompt.md 작성 진행해줘
 - push는 하지 않음(과제 1 완료 후 push)
 
 ```
-과제 2 파일만 골라 `week4/yiseul`에 커밋했습니다. `harness/` 아래 과제 1 준비 파일은 커밋하지 않았고, push도 하지 않았습니다.
+과제 2 파일만 골라 `week4/yiseul`에 커밋했습니다(`581685e`). push는 하지 않았습니다.
+
+- 커밋한 파일 (8개): `profile.html`, `REPORT.md`, `prompt.md`, `verify.mjs`, `images/` 캡처 4장
+- 커밋 메시지: `feat(yiseul): week4 과제2 다크 모드 추가 및 체크포인트 복원 보고서`
+- 커밋하지 않은 파일: `harness/profile.html`, `harness/.gitignore`는 과제 1 작업 때 같이 커밋하면 됩니다. `harness/.env`는 git이 무시합니다.
+
+`prompt.md`는 커밋 직전에 갱신했습니다.
+- 20번 응답을 실제 답변 원문으로 바꿨습니다.
+- 21~24번(검토 요청과 답변, 커밋 요청)을 추가했습니다.
+- 24번 응답은 커밋 전에 써서 한 줄 요약으로만 들어가 있고, 지금 이 답변과 문구가 다릅니다. 과제 1 작업 뒤 PR 전에 한 번 더 맞추면 됩니다.
+
+다음은 과제 1입니다. 터미널에서 `cd C:\Workspaces\study-ai\yiseul\week4\harness` 후 `claude`를 새로 실행해 2단계(하네스 만들기)부터 진행하시면 됩니다. 과제 1까지 마치면 push와 PR을 하겠습니다.
+```
+
+> 위 24번 응답은 이후 갱신 때 실제 답변 원문으로 교체했다.
+
+## 25. 👤 User
+
+```
+CLAUDE.md에 week4 항목 추가해줘
+```
+
+## 26. 🤖 Claude
+
+🔧 **도구 사용 내역**
+- Edit: `yiseul/CLAUDE.md`의 "구조와 주차별 연결"에 week4 항목 한 줄 추가
+- `sed`: "저장소 성격"의 이슈 번호 예시에 `week4 = 이슈 #58` 추가
+- `git diff --stat`, `wc -l` → 2줄 추가, 1줄 삭제, 전체 57줄
+
+```
+`yiseul/CLAUDE.md`에 week4 내용을 두 군데 추가했습니다. 아직 커밋하지 않았습니다.
+
+- 저장소 성격: 주차별 이슈 번호 예시에 `week4 = 이슈 #58`을 넣었습니다.
+- 구조와 주차별 연결: week4 항목을 한 줄 추가했습니다.
+  - 과제 2: `profile.html`(week2에 다크 모드 추가), `REPORT.md`, `verify.mjs`, `images/`가 각각 무엇인지 적었습니다.
+  - 과제 1: `harness/`에서 claude를 따로 실행해 하네스를 만들고 `HARNESS.md`에 결과를 정리한다고 적었습니다. `harness/.env`는 커밋하지 않는다는 것도 적었습니다.
+
+CLAUDE.md는 56줄에서 57줄이 됐습니다. week3 과제의 "60줄 내외" 조건 안입니다.
+
+이 수정은 방금 한 과제 2 커밋과 따로 커밋하는 게 깔끔합니다. 메시지는 `docs(yiseul): CLAUDE.md에 week4 구조 추가`로 커밋할까요? 이 대화는 `prompt.md`에 아직 없으니, PR 전에 함께 기록하겠습니다.
+```
+
+## 27. 👤 User
+
+```
+응 커밋해줘
+```
+
+## 28. 🤖 Claude
+
+🔧 **도구 사용 내역**
+- `yiseul/CLAUDE.md`만 스테이징 후 커밋 → `016e42a`
+- push는 하지 않음
+
+```
+CLAUDE.md 수정을 `docs(yiseul): CLAUDE.md에 week4 구조 추가`로 커밋했습니다(`016e42a`). push는 하지 않았습니다.
+
+이제 `week4/yiseul` 브랜치에는 과제 2 커밋(`581685e`)과 이 커밋 두 개가 쌓여 있습니다. 아직 커밋하지 않은 파일은 과제 1 준비 파일 `harness/profile.html`, `harness/.gitignore`뿐입니다.
+
+PR 전에 남은 일:
+1. 과제 1: `harness/`에서 claude를 새로 실행해 2~4단계를 진행하고, `HARNESS.md`와 `harness/prompt.md`를 작성합니다.
+2. 과제 2 `prompt.md`: 24번 응답과 이후 대화(CLAUDE.md 수정, 커밋)를 원문으로 갱신합니다.
+3. 두 과제가 모두 끝나면 push하고 PR을 만듭니다(`Issue: #58`, 리뷰어는 `juwonlee-dev`, `juhwanHeo` + 1인).
+```
+
+## 29. 👤 User
+
+```
+prompt.md 갱신 진행해줘
+```
+
+## 30. 🤖 Claude
+
+🔧 **도구 사용 내역**
+- `prompt.md` 갱신: 24번 응답을 실제 답변 원문으로 교체, 25~30번 추가
+
+```
+`yiseul/week4/prompt.md`를 갱신했습니다. 24번 응답을 실제 답변 원문으로 바꾸고, CLAUDE.md 수정과 커밋, 이번 갱신 요청(25~30번)을 추가했습니다.
 ```
