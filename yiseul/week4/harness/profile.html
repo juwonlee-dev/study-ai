@@ -127,9 +127,42 @@
       font-style: italic;
     }
 
+    /* ---------- 부트스트랩 스타일 카드 (CDN 없이 직접 구현) ---------- */
+    body { background: #f8f9fa; }
+
+    header, section, footer {
+      margin-bottom: 24px;
+      padding: 24px;
+      background: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, .075);
+    }
+
+    header { border-top: 4px solid #0d6efd; }
+
+    header h1, section h2 { margin-top: 0; }
+
+    header h3 {
+      color: #6c757d;
+      font-weight: 400;
+    }
+
+    main > hr { height: 1px; }
+
+    .badges { gap: 8px; }
+
+    .badges:last-child { margin-bottom: 0; }
+
+    .badge {
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
     @media (max-width: 600px) {
       main { padding: 16px; }
       h1 { font-size: 1.6em; }
+      header, section, footer { padding: 16px; }
     }
   </style>
 </head>
