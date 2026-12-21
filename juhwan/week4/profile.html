@@ -5,23 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>허주환 자기소개</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script>
+  if (localStorage.getItem('theme') === 'light') {
+    document.documentElement.dataset.theme = 'light';
+  }
+</script>
 <style>
+  :root {
+    --text: #fff;
+    --bg: linear-gradient(160deg, #1f1d4f 0%, #2d2a78 45%, #4a1f95 100%);
+    --card-border: rgba(255, 255, 255, .18);
+    --card-bg: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.08));
+    --hello: #c4b8ff;
+    --label: #b8acff;
+    --line: rgba(255, 255, 255, .22);
+    --accent: #5ee6f5;
+  }
+  [data-theme="light"] {
+    --text: #1e1b4b;
+    --bg: linear-gradient(160deg, #f5f3ff 0%, #ede9fe 45%, #e0e7ff 100%);
+    --card-border: rgba(30, 27, 75, .12);
+    --card-bg: linear-gradient(135deg, rgba(255,255,255,.85), rgba(255,255,255,.65));
+    --hello: #6d28d9;
+    --label: #5b21b6;
+    --line: rgba(30, 27, 75, .15);
+    --accent: #0e7490;
+  }
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; }
   body {
     display: flex; align-items: center; justify-content: center;
     min-height: 100vh; padding: 78px 80px;
     font-family: Pretendard, -apple-system, "Apple SD Gothic Neo", sans-serif;
-    color: #fff;
-    background: linear-gradient(160deg, #1f1d4f 0%, #2d2a78 45%, #4a1f95 100%);
+    color: var(--text);
+    background: var(--bg);
   }
+  .theme-toggle {
+    position: fixed; top: 24px; right: 24px;
+    min-height: 44px; padding: 0 18px;
+    border: 1px solid var(--card-border); border-radius: 999px;
+    background: var(--card-bg); color: var(--text);
+    font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .card {
     display: flex; align-items: center; gap: 56px;
     width: 100%; max-width: 1040px; min-height: 520px;
     padding: 40px 64px;
-    border: 1px solid rgba(255, 255, 255, .18);
+    border: 1px solid var(--card-border);
     border-radius: 32px;
-    background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.08));
+    background: var(--card-bg);
   }
   .avatar {
     flex: none; width: 240px; height: 240px; border-radius: 50%;
@@ -30,16 +63,16 @@
     color: #1e1b4b; font-size: 92px; font-weight: 700;
   }
   .info { flex: 1; min-width: 0; }
-  .hello { color: #c4b8ff; font-size: 18px; letter-spacing: .25em; }
+  .hello { color: var(--hello); font-size: 18px; letter-spacing: .25em; }
   h1 { font-size: 56px; font-weight: 800; margin: 6px 0 40px; line-height: 1.2; }
   dl {
     display: grid; grid-template-columns: 126px 190px 126px auto;
     row-gap: 19px; font-size: 22px;
   }
-  dt { color: #b8acff; }
+  dt { color: var(--label); }
   dd { font-weight: 700; }
-  hr { border: 0; border-top: 1px solid rgba(255, 255, 255, .22); margin: 30px 0 24px; }
-  .why { color: #5ee6f5; font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 30px 0 24px; }
+  .why { color: var(--accent); font-size: 17px; font-weight: 600; margin-bottom: 8px; }
   .reason { font-size: 21px; }
 
   @media (max-width: 1080px) {
@@ -53,6 +86,7 @@
 </style>
 </head>
 <body>
+  <button type="button" class="theme-toggle" aria-pressed="false">라이트 모드</button>
   <main class="card">
     <div class="avatar" aria-hidden="true">허</div>
     <section class="info">
@@ -70,5 +104,27 @@
       <p class="reason">업무 생산성 향상을 목적으로 사용했습니다.</p>
     </section>
   </main>
+  <script>
+    const toggle = document.querySelector('.theme-toggle');
+
+    function renderToggle() {
+      const isLight = document.documentElement.dataset.theme === 'light';
+      toggle.textContent = isLight ? '다크 모드' : '라이트 모드';
+      toggle.setAttribute('aria-pressed', String(isLight));
+    }
+
+    toggle.addEventListener('click', () => {
+      if (document.documentElement.dataset.theme === 'light') {
+        delete document.documentElement.dataset.theme;
+        localStorage.setItem('theme', 'dark');
+      } else {
+        document.documentElement.dataset.theme = 'light';
+        localStorage.setItem('theme', 'light');
+      }
+      renderToggle();
+    });
+
+    renderToggle();
+  </script>
 </body>
 </html>
