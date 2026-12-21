@@ -202,6 +202,53 @@
       filter: drop-shadow(0 0 7px rgba(53, 137, 255, 0.7));
     }
 
+    .section-toggle {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      text-align: left;
+      text-shadow: inherit;
+      cursor: pointer;
+    }
+
+    .section-toggle:focus-visible {
+      outline: 2px solid #5be5ff;
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+
+    .section-toggle::after {
+      content: "";
+      flex: none;
+      width: 0.42em;
+      height: 0.42em;
+      margin-left: auto;
+      border-right: 0.12em solid #7fc4ff;
+      border-bottom: 0.12em solid #7fc4ff;
+      transform: rotate(45deg);
+      transition: transform 0.2s ease;
+    }
+
+    .section-toggle[aria-expanded="false"]::after {
+      transform: rotate(-45deg);
+    }
+
+    .section.is-collapsed {
+      min-height: 0;
+      padding-bottom: 18px;
+    }
+
+    .section.is-collapsed .section-title {
+      margin-bottom: 0;
+    }
+
     .about {
       margin-top: 0;
       padding: 18px 26px 24px;
@@ -671,93 +718,112 @@
     </header>
 
     <section class="section about" aria-labelledby="about-title">
-      <h2 class="section-title" id="about-title"><span class="icon" aria-hidden="true">🙋‍♂️</span>About Me</h2>
-      <div class="about-content">
-        <table class="profile-table">
-          <tbody>
-            <tr><th scope="row">이름</th><td>우시영</td></tr>
-            <tr><th scope="row">나이</th><td>31세</td></tr>
-            <tr><th scope="row">성별</th><td>남자</td></tr>
-            <tr><th scope="row">MBTI</th><td>ESTJ</td></tr>
-            <tr><th scope="row">직업</th><td>풀스택 개발자</td></tr>
-          </tbody>
-        </table>
-        <blockquote class="quote">AI를 활용해 더 적은 리소스로,<br>더 빠르고 완성도 높은 결과물을<br>만드는 개발자를 지향합니다.</blockquote>
+      <h2 class="section-title" id="about-title"><button type="button" class="section-toggle" aria-expanded="true" aria-controls="about-body"><span class="icon" aria-hidden="true">🙋‍♂️</span>About Me</button></h2>
+      <div class="section-body" id="about-body">
+        <div class="about-content">
+          <table class="profile-table">
+            <tbody>
+              <tr><th scope="row">이름</th><td>우시영</td></tr>
+              <tr><th scope="row">나이</th><td>31세</td></tr>
+              <tr><th scope="row">성별</th><td>남자</td></tr>
+              <tr><th scope="row">MBTI</th><td>ESTJ</td></tr>
+              <tr><th scope="row">직업</th><td>풀스택 개발자</td></tr>
+            </tbody>
+          </table>
+          <blockquote class="quote">AI를 활용해 더 적은 리소스로,<br>더 빠르고 완성도 높은 결과물을<br>만드는 개발자를 지향합니다.</blockquote>
+        </div>
       </div>
     </section>
 
     <section class="section" aria-labelledby="goals-title">
-      <h2 class="section-title goals-title" id="goals-title"><span class="icon" aria-hidden="true">🎯</span>Study Goals</h2>
-      <div class="goal-grid">
-        <article class="goal-card goal-card--blue">
-          <h3><span class="number-icon" aria-hidden="true">⚡</span><span>01. 업무 효율 극대화</span></h3>
-          <div class="goal-visual" aria-hidden="true">
-            <svg viewBox="0 0 130 105">
-              <defs><linearGradient id="monitor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8feaff"/><stop offset="1" stop-color="#168dff"/></linearGradient></defs>
-              <rect x="18" y="10" width="95" height="70" rx="5" fill="#06356c" stroke="url(#monitor)" stroke-width="7"/>
-              <rect x="31" y="57" width="13" height="14" fill="#0f7fff"/><rect x="52" y="42" width="13" height="29" fill="#27a9ff"/><rect x="73" y="27" width="13" height="44" fill="#70d7ff"/>
-              <path d="M54 80v10M76 80v10M31 92h68" stroke="#49bdff" stroke-width="8" stroke-linecap="round"/>
-            </svg>
-          </div>
-          <p>반복적인 개발 업무를 AI로 자동화하고, 기획 → 개발 → 검증 → 문서화 전반의 생산성을 높이는 것을 목표로 합니다.</p>
-        </article>
+      <h2 class="section-title goals-title" id="goals-title"><button type="button" class="section-toggle" aria-expanded="true" aria-controls="goals-body"><span class="icon" aria-hidden="true">🎯</span>Study Goals</button></h2>
+      <div class="section-body" id="goals-body">
+        <div class="goal-grid">
+          <article class="goal-card goal-card--blue">
+            <h3><span class="number-icon" aria-hidden="true">⚡</span><span>01. 업무 효율 극대화</span></h3>
+            <div class="goal-visual" aria-hidden="true">
+              <svg viewBox="0 0 130 105">
+                <defs><linearGradient id="monitor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8feaff"/><stop offset="1" stop-color="#168dff"/></linearGradient></defs>
+                <rect x="18" y="10" width="95" height="70" rx="5" fill="#06356c" stroke="url(#monitor)" stroke-width="7"/>
+                <rect x="31" y="57" width="13" height="14" fill="#0f7fff"/><rect x="52" y="42" width="13" height="29" fill="#27a9ff"/><rect x="73" y="27" width="13" height="44" fill="#70d7ff"/>
+                <path d="M54 80v10M76 80v10M31 92h68" stroke="#49bdff" stroke-width="8" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <p>반복적인 개발 업무를 AI로 자동화하고, 기획 → 개발 → 검증 → 문서화 전반의 생산성을 높이는 것을 목표로 합니다.</p>
+          </article>
 
-        <article class="goal-card goal-card--purple">
-          <h3><span class="number-icon" aria-hidden="true"><svg viewBox="0 0 120 100"><use href="#icon-robot"/></svg></span><span>02. 1인 개발을 위한<br>AI Agent 활용</span></h3>
-          <div class="goal-visual" aria-hidden="true"><svg viewBox="0 0 120 100"><use href="#icon-robot"/></svg></div>
-          <p>AI를 단순한 질의응답 도구가 아니라, 실제 업무를 수행하는 개발 파트너이자 에이전트로 활용하고자 합니다.</p>
-          <ul>
-            <li>요구사항 분석 및 기획 보조</li>
-            <li>코드 작성 · 리팩터링 · 리뷰</li>
-            <li>테스트 및 디버깅 자동화</li>
-            <li>문서화 및 반복 업무 자동화</li>
-            <li>아이디어 검증과 빠른 MVP 개발</li>
-          </ul>
-        </article>
+          <article class="goal-card goal-card--purple">
+            <h3><span class="number-icon" aria-hidden="true"><svg viewBox="0 0 120 100"><use href="#icon-robot"/></svg></span><span>02. 1인 개발을 위한<br>AI Agent 활용</span></h3>
+            <div class="goal-visual" aria-hidden="true"><svg viewBox="0 0 120 100"><use href="#icon-robot"/></svg></div>
+            <p>AI를 단순한 질의응답 도구가 아니라, 실제 업무를 수행하는 개발 파트너이자 에이전트로 활용하고자 합니다.</p>
+            <ul>
+              <li>요구사항 분석 및 기획 보조</li>
+              <li>코드 작성 · 리팩터링 · 리뷰</li>
+              <li>테스트 및 디버깅 자동화</li>
+              <li>문서화 및 반복 업무 자동화</li>
+              <li>아이디어 검증과 빠른 MVP 개발</li>
+            </ul>
+          </article>
 
-        <article class="goal-card goal-card--orange">
-          <h3><span class="number-icon" aria-hidden="true"><svg viewBox="0 0 120 100"><use href="#icon-coins"/></svg></span><span>03. 최소한의 토큰으로<br>최대한의 효율 만들기</span></h3>
-          <div class="goal-visual" aria-hidden="true"><svg viewBox="0 0 120 100"><use href="#icon-coins"/></svg></div>
-          <p>불필요한 대화와 반복을 줄이고, 명확한 컨텍스트와 효율적인 프롬프트를 통해 적은 토큰으로 높은 품질의 결과를 얻는 방법을 연구합니다.</p>
-          <ul>
-            <li>핵심 정보만 전달하는 프롬프트 설계</li>
-            <li>컨텍스트 및 대화 길이 최적화</li>
-            <li>반복 작업의 템플릿화 · 자동화</li>
-            <li>비용 대비 성능이 높은 AI 활용 방식 탐색</li>
-          </ul>
-        </article>
+          <article class="goal-card goal-card--orange">
+            <h3><span class="number-icon" aria-hidden="true"><svg viewBox="0 0 120 100"><use href="#icon-coins"/></svg></span><span>03. 최소한의 토큰으로<br>최대한의 효율 만들기</span></h3>
+            <div class="goal-visual" aria-hidden="true"><svg viewBox="0 0 120 100"><use href="#icon-coins"/></svg></div>
+            <p>불필요한 대화와 반복을 줄이고, 명확한 컨텍스트와 효율적인 프롬프트를 통해 적은 토큰으로 높은 품질의 결과를 얻는 방법을 연구합니다.</p>
+            <ul>
+              <li>핵심 정보만 전달하는 프롬프트 설계</li>
+              <li>컨텍스트 및 대화 길이 최적화</li>
+              <li>반복 작업의 템플릿화 · 자동화</li>
+              <li>비용 대비 성능이 높은 AI 활용 방식 탐색</li>
+            </ul>
+          </article>
+        </div>
       </div>
     </section>
 
     <section class="section interests" aria-labelledby="interests-title">
-      <h2 class="section-title" id="interests-title"><span class="icon" aria-hidden="true">🧩</span>관심 있는 활용 분야</h2>
-      <ul class="tag-list">
-        <li class="tag">AI Agent</li>
-        <li class="tag">Automation</li>
-        <li class="tag">Full-Stack Development</li>
-        <li class="tag">Productivity</li>
-        <li class="tag">Solo Development</li>
-        <li class="tag">Token Optimization</li>
-      </ul>
+      <h2 class="section-title" id="interests-title"><button type="button" class="section-toggle" aria-expanded="true" aria-controls="interests-body"><span class="icon" aria-hidden="true">🧩</span>관심 있는 활용 분야</button></h2>
+      <div class="section-body" id="interests-body">
+        <ul class="tag-list">
+          <li class="tag">AI Agent</li>
+          <li class="tag">Automation</li>
+          <li class="tag">Full-Stack Development</li>
+          <li class="tag">Productivity</li>
+          <li class="tag">Solo Development</li>
+          <li class="tag">Token Optimization</li>
+        </ul>
+      </div>
     </section>
 
     <section class="section ultimate" aria-labelledby="ultimate-title">
-      <h2 class="section-title" id="ultimate-title"><span class="icon" aria-hidden="true">🚀</span>Ultimate Goal</h2>
-      <p class="ultimate-slogan">Less Tokens · Less Repetition · More Output</p>
-      <p class="ultimate-description">AI를 활용해 개발 속도, 업무 효율, 결과물의 완성도를 동시에 높이는 것.</p>
+      <h2 class="section-title" id="ultimate-title"><button type="button" class="section-toggle" aria-expanded="true" aria-controls="ultimate-body"><span class="icon" aria-hidden="true">🚀</span>Ultimate Goal</button></h2>
+      <div class="section-body" id="ultimate-body">
+        <p class="ultimate-slogan">Less Tokens · Less Repetition · More Output</p>
+        <p class="ultimate-description">AI를 활용해 개발 속도, 업무 효율, 결과물의 완성도를 동시에 높이는 것.</p>
 
-      <svg class="mountain" viewBox="0 0 390 220" aria-hidden="true">
-        <defs>
-          <linearGradient id="mountainFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#084892" stop-opacity=".8"/><stop offset="1" stop-color="#01091b" stop-opacity=".95"/></linearGradient>
-          <linearGradient id="roadGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9cf6ff"/><stop offset=".45" stop-color="#00a7ff"/><stop offset="1" stop-color="#3547ff"/></linearGradient>
-        </defs>
-        <path d="M0 220L97 157l41 16 58-92 34 43 28-23 132 119z" fill="url(#mountainFill)" stroke="#125dff" stroke-width="1.5"/>
-        <path d="M197 80v-32M197 49l27 7-15 9 15 10-27-5" fill="#2fa6ff" stroke="#77d5ff" stroke-width="2"/>
-        <circle cx="197" cy="80" r="8" fill="#31baff" opacity=".65"/>
-        <path d="M178 219C146 205 148 192 203 182s77-25 20-34c-52-9-25-24-11-30" fill="none" stroke="#0754ff" stroke-width="15" opacity=".35"/>
-        <path d="M178 219C146 205 148 192 203 182s77-25 20-34c-52-9-25-24-11-30" fill="none" stroke="url(#roadGlow)" stroke-width="6"/>
-      </svg>
+        <svg class="mountain" viewBox="0 0 390 220" aria-hidden="true">
+          <defs>
+            <linearGradient id="mountainFill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#084892" stop-opacity=".8"/><stop offset="1" stop-color="#01091b" stop-opacity=".95"/></linearGradient>
+            <linearGradient id="roadGlow" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9cf6ff"/><stop offset=".45" stop-color="#00a7ff"/><stop offset="1" stop-color="#3547ff"/></linearGradient>
+          </defs>
+          <path d="M0 220L97 157l41 16 58-92 34 43 28-23 132 119z" fill="url(#mountainFill)" stroke="#125dff" stroke-width="1.5"/>
+          <path d="M197 80v-32M197 49l27 7-15 9 15 10-27-5" fill="#2fa6ff" stroke="#77d5ff" stroke-width="2"/>
+          <circle cx="197" cy="80" r="8" fill="#31baff" opacity=".65"/>
+          <path d="M178 219C146 205 148 192 203 182s77-25 20-34c-52-9-25-24-11-30" fill="none" stroke="#0754ff" stroke-width="15" opacity=".35"/>
+          <path d="M178 219C146 205 148 192 203 182s77-25 20-34c-52-9-25-24-11-30" fill="none" stroke="url(#roadGlow)" stroke-width="6"/>
+        </svg>
+      </div>
     </section>
   </main>
+  <script>
+    document.querySelectorAll('.section-toggle').forEach((button) => {
+      button.addEventListener('click', () => {
+        const expanded = button.getAttribute('aria-expanded') === 'true';
+        const body = document.getElementById(button.getAttribute('aria-controls'));
+        button.setAttribute('aria-expanded', String(!expanded));
+        body.hidden = expanded;
+        button.closest('.section').classList.toggle('is-collapsed', expanded);
+      });
+    });
+  </script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 Week4 과제 1 "하네스 만들어 보기" 결과 정리다.
 
-- 환경: Claude Code v2.1.353, Opus 5.5 (medium effort), Windows 11
+- 환경: Claude Code v2.1.340(2단계) / v2.1.353(3단계·보충 테스트), Opus 5.5, Windows 11
 - 실행 위치: `siyoungwoo/week4/harness/`
 
 ## 하네스 구성
