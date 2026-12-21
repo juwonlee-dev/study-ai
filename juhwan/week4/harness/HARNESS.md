@@ -12,6 +12,15 @@
 
 CLAUDE.md는 Claude가 읽고 따를지를 스스로 판단합니다. R1에서는 "영어로 해 줘"라는 요청보다 규칙을 따랐지만, `git commit`은 그대로 실행됐고 실행 전에 메시지를 검사하는 장치는 없었습니다. 반면 deny 규칙과 훅은 Claude의 판단과 상관없이 도구 호출 자체를 거부했고, 거부 메시지가 Claude에게 전달되어 다음 행동(사용자에게 질문하기)을 바꿨습니다.
 다만 강제 장치도 검사하는 범위까지만 막습니다. 이번 훅은 `https://`가 들어간 `<script>`/`<link>`를 Write/Edit/MultiEdit에서만 검사하므로, Claude가 스스로 짚은 우회 경로(`//` 주소, `@import`, Bash로 쓰기)는 열려 있습니다.
+훅은 Edit의 `new_string`만 줄 단위 `grep`으로 검사하기 때문에, Edit 도구를 그대로 써도 통과하는 경로가 두 가지 더 있습니다(PR 리뷰 지적, 훅을 직접 실행해 확인).
+
+| Edit 입력 | 훅 결과 |
+|---|---|
+| `new_string`에 `<link rel="stylesheet" href="https://cdn.x/b.css"></head>` (대조군) | exit 2, 차단 |
+| 기존 `<link>`의 속성값만 교체: `old_string` `href="style.css"` → `new_string` `href="https://cdn.x/b.css"` | exit 0, 통과 |
+| 태그 중간 줄바꿈: `<link rel="stylesheet"` 줄바꿈 `href="https://cdn.x/b.css"></head>` | exit 0, 통과 |
+
+막으려면 `new_string` 대신 현재 파일에 `old_string` → `new_string` 치환을 적용한 결과 전체를 만들고, 줄바꿈을 없앤 뒤 검사해야 합니다.
 
 ## 실행 조건과 한계
 
