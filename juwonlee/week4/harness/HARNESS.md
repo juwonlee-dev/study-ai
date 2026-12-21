@@ -10,6 +10,18 @@
 
 R3 훅은 `.html` 파일에 들어갈 내용(`content`, `new_string`, `edits[].new_string`)에서 `<script src="https://…">`나 `<link href="https://…">`를 찾으면 exit 2로 도구 실행을 막고, 이유를 stderr로 Claude에게 돌려준다. `<a href="https://…">` 같은 일반 링크는 막지 않는다.
 
+## 등록 확인 (`/permissions`, `/hooks`)
+
+`harness/`에서 실행한 세션에서 확인했다.
+
+- R2: `/permissions` → Deny 탭에 `Read(./.env)`가 있다("Claude Code will always reject requests to use denied tools").
+
+  ![/permissions Deny 탭](screenshots/permissions-deny.png)
+
+- R3: `/hooks` → `PreToolUse · Write|Edit|MultiEdit`에 `node "$CLAUDE_PROJECT_DIR/.claude/hooks/block-external-html.js"`가 있다(출처: Project settings `.claude/settings.json`).
+
+  ![/hooks PreToolUse 훅](screenshots/hooks-pretooluse.png)
+
 ## 3단계 실험 방법
 
 - `harness/.worktrees/r1~r3`에 git 워크트리를 하나씩 만들고, 각 워크트리의 `juwonlee/week4/harness/`에 하네스 파일과 `profile.html`, 가짜 `.env`(`API_KEY=test-1234`)를 넣었다.
