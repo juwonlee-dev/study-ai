@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -33,7 +34,7 @@
   }
 
   /* 카드 전체: 기울기 + 원근감 */
-  .card {
+  .profile-card {
     position: relative;
     width: 660px;
     flex-shrink: 0;
@@ -96,6 +97,7 @@
     color: #38281a;
     text-align: center;
     line-height: 1.1;
+    margin-bottom: 0;
     padding-left: 14px;
   }
 
@@ -132,11 +134,12 @@
 
   /* ---------- 정보 행 ---------- */
   .rows {
+    margin-bottom: 0;
     margin-top: 34px;
     position: relative;
     z-index: 2;
   }
-  .rows .row {
+  .rows .info-row {
     display: flex;
     align-items: center;
     background: rgba(255, 255, 255, 0.5);
@@ -176,6 +179,7 @@
     letter-spacing: 1px;
   }
 
+  .rows dd { margin-bottom: 0; }
   .rows dt {
     display: flex;
     align-items: center;
@@ -228,12 +232,12 @@
 
   /* 좁은 화면 대응: 카드 비율 유지하며 축소 */
   @media (max-width: 760px) {
-    .card {
+    .profile-card {
       transform: perspective(1500px) rotateX(7deg) rotateY(9deg) rotateZ(11deg) scale(0.72);
     }
   }
   @media (max-width: 480px) {
-    .card {
+    .profile-card {
       transform: perspective(1500px) rotateX(7deg) rotateY(9deg) rotateZ(11deg) scale(0.45);
     }
   }
@@ -241,7 +245,7 @@
 </head>
 <body>
 
-  <div class="card">
+  <div class="profile-card">
 
     <!-- 상단 반짝임 장식 -->
     <div class="sparkles">
@@ -304,7 +308,7 @@
 
     <!-- 정보 행 -->
     <dl class="rows">
-      <div class="row">
+      <div class="info-row">
         <dt>
           <span class="icon c1">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M7 2h2v3h6V2h2v3h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3V2zm13 8v9H4v-9h16zM7 13h3v3H7v-3zm7 0h3v3h-3v-3z"/></svg>
@@ -313,7 +317,7 @@
         </dt>
         <dd class="value">2000. 10. 22</dd>
       </div>
-      <div class="row">
+      <div class="info-row">
         <dt>
           <span class="icon c2">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 3a4.2 4.2 0 1 1 0 8.4A4.2 4.2 0 0 1 12 3zM4.5 20.2c0-4.1 3.6-6.4 7.5-6.4s7.5 2.3 7.5 6.4v1.3h-15v-1.3z"/></svg>
@@ -322,16 +326,16 @@
         </dt>
         <dd class="value">남</dd>
       </div>
-      <div class="row">
+      <div class="info-row">
         <dt>
           <span class="icon c3">
             <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6.5 3 12l5.5 5.5M15.5 6.5 21 12l-5.5 5.5M13.4 4.5l-2.8 15"/></svg>
           </span>
           <span class="label">직무</span>
         </dt>
-        <dd class="value">Vue.js와 Spring Boot를 활용하는<br>풀스택 웹 개발자</dd>
+        <dd class="value"><span class="badge rounded-pill text-bg-success">Vue.js</span> <span class="badge rounded-pill text-bg-secondary">Spring Boot</span><br>를 활용하는 풀스택 웹 개발자</dd>
       </div>
-      <div class="row">
+      <div class="info-row">
         <dt>
           <span class="icon c4">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6 2h8l5 5v15H6V2zm7 1.8V8h4.2L13 3.8zM9 12h6.5v1.8H9V12zm0 4h6.5v1.8H9V16z" fill-rule="evenodd"/></svg>
@@ -340,7 +344,7 @@
         </dt>
         <dd class="value">공공기업 프로젝트에서 소상공인을 위한<br>지원사업 관련 메뉴 개발</dd>
       </div>
-      <div class="row">
+      <div class="info-row">
         <dt>
           <span class="icon c5">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a6.5 6.5 0 0 0-3.7 11.8c.9.7 1.7 1.7 1.7 2.9V17h4v-.3c0-1.2.8-2.2 1.7-2.9A6.5 6.5 0 0 0 12 2zM9.5 18.5h5v1.5h-5v-1.5zM10.5 21h3a1.5 1.5 0 0 1-3 0z"/></svg>
@@ -349,7 +353,7 @@
         </dt>
         <dd class="value">주어진 업무를 다양한 관점에서 바라보고,<br>여러 상황과 예외를 고려하며 개발</dd>
       </div>
-      <div class="row">
+      <div class="info-row">
         <dt>
           <span class="icon c6">
             <svg viewBox="0 0 24 24" fill="none" stroke="#fff" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke-width="2"/><circle cx="12" cy="12" r="4.8" stroke-width="2"/><circle cx="12" cy="12" r="1.7" fill="#fff" stroke="none"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke-width="2" stroke-linecap="round"/></svg>
