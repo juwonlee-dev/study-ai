@@ -532,7 +532,6 @@
       id="theme-toggle"
       type="button"
       class="theme-toggle"
-      aria-pressed="false"
     >
       다크 모드로 보기
     </button>
@@ -603,7 +602,6 @@
         function applyLabel(theme) {
           var isDark = theme === "dark";
           btn.textContent = isDark ? "라이트 모드로 보기" : "다크 모드로 보기";
-          btn.setAttribute("aria-pressed", String(isDark));
         }
         applyLabel(document.documentElement.getAttribute("data-theme") || "light");
         btn.addEventListener("click", function () {
