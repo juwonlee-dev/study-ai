@@ -2,7 +2,7 @@
 
 - 분석 대상: [juwonlee-dev/KurbyPdf](https://github.com/juwonlee-dev/KurbyPdf) (commit `74d3aed`, `master`)
 - 과제: [study-ai #46 3주차](https://github.com/juwonlee-dev/study-ai/issues/46) 과제 2
-- 작성: Claude Code (`bohye/CLAUDE.md` 지침 적용) · 작성일 2026-11-23 · 2차 검토 반영본
+- 작성: Claude Code (`bohye/CLAUDE.md` 지침 적용) · 작성일 2026-11-23 · 2차 검토 반영본 · PR 리뷰 반영 2026-12-22
 
 ## 1. 위험도별 탐지 통계
 
@@ -61,8 +61,10 @@
 - 공격 시나리오: B의 사본에서 복호화한 `_k1` 블롭을 사용자 A가 유출하려는 PDF의 워터마크와 바꿔 넣는다. 블롭은 원본 그대로이므로 GCM·HMAC 검증을 통과하고 `valid=true, uid=B`가 나온다.
 - 영향: 유출자 추적 결과를 조작해 무고한 사용자에게 책임을 돌릴 수 있다. 핵심 목적인 "불법 유출 추적"의 신뢰성이 무너진다.
 - 조치 방안:
-  1. 삽입 시 문서를 특정하는 값을 만들어 `body`에 넣고 서명한다. 예: 원본 PDF의 SHA-256, 또는 삽입 시 생성해 트레일러 `/ID`에 기록한 값. 검증 시 같은 값을 다시 추출·계산해 비교한다.
-  2. 발급 시 `nonce → (uid, fileId, 문서 해시)`를 서버 원장에 기록하고, 검증 시 블롭 내용과 대조한다.
+  1. 삽입 시 생성한 문서 식별값을 `body`에 넣어 서명하고 트레일러 `/ID`에도 기록한다. 검증 시 두 값을 비교한다. `/ID`는 공격자가 블롭과 함께 옮길 수 있으므로 보조 수단이며, 2와 함께 써야 한다.
+  2. 최종 저장(`KurbyPdf.java:44`) 직후 **배포본 전체 바이트**의 SHA-256을 계산해 `nonce → (uid, fileId, 배포본 해시)`를 서버 원장에 기록한다. 검증 시 받은 파일 전체의 SHA-256을 원장 값과 비교하고, 블롭의 `claims`도 원장과 대조한다.
+     - 원본 PDF의 해시는 검증 기준으로 쓸 수 없다. 검증 입력은 워터마크가 삽입된 배포본이어서 원본 해시를 다시 계산할 수 없다. 배포본 해시는 저장이 끝나야 정해지므로 `body`가 아니라 원장에 둔다.
+     - 해시가 다르면 "발급한 파일 그대로가 아님"만 알 수 있다. 단순 재저장으로도 달라지므로 이식으로 단정하지 않고 별도 상태로 보고한다.
   3. `verifyDetailed` 결과에 "문서 바인딩 검증 여부"를 별도 필드로 반환한다.
 
 ### KP-02 [Medium] 첫 번째 워터마크만 신뢰하고, 손상된 스트림 1개로 전체 검증이 중단됨
@@ -72,7 +74,7 @@
   - `verifyDetailed`는 `extractFirst`로 페이지 순회 중 처음 발견한 블롭 하나만 판정한다.
   - 블롭이 손상되면 다음 세 곳에서 예외가 난다.
     - 13바이트 미만일 때 `IllegalArgumentException`(97-98행)
-    - GCM 태그가 맞지 않을 때 `AEADBadTagException`(105행)
+    - 13바이트 이상이지만 GCM 복호화에 실패할 때(105행). 28바이트(IV 12 + 태그 16) 이상이면 태그 불일치로 `AEADBadTagException`이 난다. 태그 길이에도 못 미치는 13~27바이트에서는 예외 종류가 JDK에 따라 다르다. Java 17.0.12에서는 `java.security.ProviderException`(PR 리뷰어 실행 결과), Java 25.0.2에서는 `AEADBadTagException`이었다. 둘 다 분석 대상이 아니라 같은 JCE 호출만 따로 실행한 결과이며, Java 8에서는 확인하지 않았다.
     - JSON이 깨졌을 때 파싱 예외(107행)
   - `extractAll`(51-71행)은 이 예외를 잡지 않는다. 따라서 손상된 `_k1` 스트림이 하나만 있어도 정상 워터마크를 확인하지 못하고 `EXCEPTION:*`으로 끝난다.
 - 공격 시나리오:
@@ -80,7 +82,7 @@
   - 위장: KP-01의 전제를 갖춘 공격자가 이식 블롭을 1페이지 앞쪽에 추가한다. 원래 워터마크를 지우지 않아도 판정 결과가 바뀐다.
 - 영향: 추적 실패 또는 잘못된 추적 결과. KP-01·KP-03을 증폭하는 요소다.
 - 조치 방안:
-  1. 블롭별 복호화·검증을 `try/catch`로 감싸 실패 항목은 "무효"로 기록하고 순회를 계속한다.
+  1. 블롭별 복호화·검증을 `try/catch`로 감싸 실패 항목은 "무효"로 기록하고 순회를 계속한다. 이때 `GeneralSecurityException`이 아니라 **`Exception`으로 잡는다**. `ProviderException`과 `IllegalArgumentException`은 `RuntimeException`이라 좁게 잡으면 빠져나간다.
   2. `extractAll` 결과 전체로 판정한다. 유효 워터마크끼리 `claims`가 다르거나 무효 블롭이 섞여 있으면 `CONFLICT`/`TAMPERED` 같은 별도 사유로 반환한다.
 
 ### KP-03 [High] 고정 식별자·공유 스트림으로 워터마크 탐지·일괄 제거가 쉬움
@@ -89,7 +91,7 @@
 - 근거:
   - 모든 문서가 고정 딕셔너리 키 `/_k1`, `/_k1v`를 쓴다.
   - 블롭 스트림은 문서당 하나만 만들고(43행), 모든 폼 XObject가 같은 객체를 참조한다(64행). 이 객체 하나만 없애면 모든 복제본이 무력화된다.
-  - 1×1 BBox, 0×0 클리핑 영역(82-83행)이라는 특징도 매번 같다.
+  - 1×1 BBox(63행), 0×0 클리핑 영역(82-83행)이라는 특징도 매번 같다.
   - 위치 난수는 `new Random(System.currentTimeMillis())`(23, 40행)로 만들어 예측 가능하다. 다만 키 이름만으로도 바로 찾을 수 있다.
 - 공격 시나리오: 수신자는 자기 사본과 열람 암호만 있으면 된다. 다른 전제는 필요 없다. 이 수신자가 PDF 편집 도구로 `/_k1` 키를 가진 XObject를 지우거나 `_k1` 값을 제거하고 저장하면, 검증 결과는 `WATERMARK_NOT_FOUND`가 된다.
 - 영향: 워터마크가 제거됐다는 사실은 드러나지만 유출자는 특정할 수 없다. 핵심 목적인 유출 추적이 내부자에게 손쉽게 무력화된다. 전제 조건이 KP-01보다 적어 실현성은 오히려 높으므로 High로 분류했다.
@@ -105,13 +107,14 @@
 - 위치: `PdfWatermarkInspector.java:46, 80-94`
 - 근거:
   - `PDDocument.load(bin[, password])`를 기본 메모리 설정으로 호출하며 상한이 없다.
-  - `streamToBytes`는 `_k1` 스트림을 필터(예: FlateDecode)로 디코딩한 결과를 크기 제한 없이 메모리에 읽는다.
+  - `streamToBytes`가 83행에서 호출하는 `createInputStream()`은 스트림을 반환하기 전에 필터(예: FlateDecode) 전체를 scratch 버퍼에 디코딩한다(PDFBox 2.0.30 `COSStream.java:173-175`, `COSInputStream.java:81-97`). 기본 설정의 scratch는 상한 없는 메인 메모리이므로, 압축 폭탄은 87-89행의 읽기 루프에 닿기 전에 메모리를 고갈시킨다.
+  - 읽기 루프도 디코딩 결과를 크기 제한 없이 `ByteArrayOutputStream`에 한 번 더 복사한다.
   - 위협 모델상 검증 입력은 출처를 알 수 없는 PDF다.
 - 공격 시나리오: 작은 압축 데이터가 수 GB로 풀리는 `_k1` 스트림(압축 폭탄)이나, 페이지·XObject가 매우 많은 PDF를 검증 API에 제출한다.
 - 영향: 검증 서버 JVM이 `OutOfMemoryError`를 내거나 CPU가 고갈되어 서비스가 거부된다.
 - 조치 방안:
-  1. `streamToBytes`에 최대 길이를 두고 초과 시 중단한다(**필수**). 기준은 정상 블롭 크기의 수 배, 수십 KB 수준이다. 아래 2의 `MemoryUsageSetting`은 이 `ByteArrayOutputStream`에는 적용되지 않는다.
-  2. `PDDocument.load(..., MemoryUsageSetting.setupMainMemoryOnly(max))` 또는 `setupMixed(maxMain, maxStorage)`로 총량을 제한한다. `setupMixed(maxMain)`만 쓰면 초과분이 임시 파일로 넘어갈 뿐 총량은 제한되지 않는다.
+  1. **(필수, 주 방어)** `PDDocument.load(..., MemoryUsageSetting.setupMainMemoryOnly(max))` 또는 `setupMixed(maxMain, maxStorage)`로 scratch 총량을 제한한다. 메모리가 먼저 고갈되는 필터 디코딩 단계를 막는 조치다. `setupMixed(maxMain)`만 쓰면 초과분이 임시 파일로 넘어갈 뿐 총량은 제한되지 않는다.
+  2. **(보조 방어)** `streamToBytes`에 최대 길이를 두고 초과 시 중단한다. 기준은 정상 블롭 크기의 수 배, 수십 KB 수준이다. 1의 설정은 이 `ByteArrayOutputStream`에는 적용되지 않으므로 복사 단계의 추가 사용량을 줄인다. 이 상한만으로는 앞선 디코딩 단계의 고갈을 막지 못한다.
   3. 입력이 이미 `byte[]`이므로 크기 상한은 호출 측 API 경계에서 검사한다. 검사할 페이지·XObject 수와 처리 시간에도 상한을 둔다.
 
 ### KP-05 [Low] 사용자 암호가 없으면 Owner 암호가 무시되고 암호화 없이 저장됨
@@ -134,9 +137,10 @@
     - Base64 형식이 아니면 `IllegalArgumentException`
     - 빈 키면 `SecretKeySpec`에서 예외
 - 영향: 블롭은 AES-GCM 인증을 먼저 거친 뒤에 HMAC을 검사한다(105행 → 130-136행). 따라서 HMAC 키만 약하면 바로 위조되지는 않는다. 위조 위험은 AES 키까지 저엔트로피이거나 두 키가 같아 키 분리가 깨질 때 생긴다. 이때 어느 정도로 위험한지는 키 엔트로피에 따라 달라지며, 이는 추정이다.
-- 조치 방안: 삽입·검증 진입점에서 다음을 강제한다.
-  - HMAC 키 ≥ 32바이트, AES 키 = 32바이트
-  - 두 키가 같으면 거부하고, null·형식 오류는 명시적 예외나 `MISSING_KEYS`로 처리
+- 조치 방안: 삽입과 검증에 다른 기준을 적용한다. 현재 코드는 받은 키를 그대로 쓰므로 16·24바이트 AES 키 등으로 이미 발급한 문서가 있을 수 있고, 검증에도 새 기준을 강제하면 그 문서를 검증할 수 없게 된다.
+  - 신규 삽입: HMAC 키 ≥ 32바이트, AES 키 = 32바이트를 강제하고 두 키가 같으면 거부한다.
+  - 검증: 기존 문서를 위해 JCE가 받는 AES 키 길이(16/24/32바이트)를 계속 허용하고, 새 기준에 못 미치는 키는 경고로 알린다.
+  - 공통: null·형식 오류는 명시적 예외나 `MISSING_KEYS`로 처리한다.
   - 마스터 키 하나에서 HKDF로 용도별 키를 파생하는 방안도 좋다. 단, Java 8 표준 라이브러리에는 HKDF가 없어 직접 구현하거나 BouncyCastle 등을 써야 한다.
 
 ### KP-07 [Low] PDF 권한 제한이 최소한이고 우회 가능하며 열람 암호 강도 검증 없음
@@ -162,8 +166,22 @@
 ### KP-09 [Info] 의존성 버전 보안 점검 필요
 
 - 위치: `build.gradle.kts:27-28` (`pdfbox:2.0.30`, `jackson-databind:2.17.1`), `build.gradle.kts:3` (shadow 플러그인)
-- 근거: 키가 없는 공격자의 입력을 직접 파싱하는 의존성은 PDFBox다. Jackson은 GCM 인증을 통과한 평문만 파싱한다(`PdfWatermarkInspector.java:105-107`). 이번 분석에서는 취약점 DB를 조회하지 않았으므로 두 버전에 알려진 CVE가 있는지는 **확인하지 못했다**. `com.github.johnrengelman.shadow` 플러그인은 `com.gradleup.shadow`로 이관된 것으로 알려져 있다(추정, 확인 필요).
-- 조치 방안: OWASP Dependency-Check나 GitHub Dependabot으로 정기 점검하고 각 계열의 최신 패치 버전으로 올린다. `api` 대신 `implementation`을 써서 사용자 프로젝트로 전이되는 범위를 줄이는 것도 검토한다.
+- 근거: 키가 없는 공격자의 입력을 직접 파싱하는 의존성은 PDFBox다. Jackson은 GCM 인증을 통과한 평문만 파싱한다(`PdfWatermarkInspector.java:105-107`). `com.github.johnrengelman.shadow` 플러그인은 `com.gradleup.shadow`로 이관된 것으로 알려져 있다(추정, 확인 필요). OSV 공개 API 조회 결과(조회일 2026-12-22)는 아래와 같다.
+
+  | 패키지 | 권고 | 내용 |
+  |---|---:|---|
+  | `org.apache.pdfbox:pdfbox` 2.0.30 | 0건 | - |
+  | `com.fasterxml.jackson.core:jackson-databind` 2.17.1 | 12건 | High 5, Moderate 7. 예: GHSA-hgj6-7826-r7m5, GHSA-wv8q-qhhj-9h54 |
+  | `com.fasterxml.jackson.core:jackson-core` 2.17.1 (전이 의존성) | 4건 | High 3, Moderate 1. 예: GHSA-p6pp-m3f8-5c89 |
+
+- 도달 가능성: 낮다고 본다(**추정**, 권고 요약과 코드 대조 기준이며 실행으로 확인하지 않았다). 그래서 Info를 유지한다.
+  - 권고가 있는 Jackson에는 AES 키를 모르는 공격자의 입력이 닿지 않는다.
+  - `jackson-databind` 권고 12건은 요약상 POJO·특정 타입 역직렬화나 다형성 타입 처리에 관한 것이다. 검증 코드는 `readTree`로 `JsonNode`만 만든다(`PdfWatermarkInspector.java:107`).
+  - `jackson-core` 권고 중 3건은 비동기 파서나 `DataInput` 파서에 관한 것이고, 검증 코드는 `byte[]` 입력을 쓴다. 숫자 판별 정규식에 관한 GHSA-p6pp-m3f8-5c89의 도달 여부는 확인하지 못했다.
+- 조치 방안:
+  1. Jackson은 권고를 모두 해소하는 버전으로 올린다. 2.18 계열은 **2.18.11 이상**, 2.21 계열은 **2.21.7 이상**, 2.22 계열은 **2.22.3 이상**이다. 2.17·2.19·2.20 계열에는 전체를 해소하는 수정 버전이 없어, 계열 내 최신 패치로는 부족하다.
+  2. PDFBox는 조회일 기준 조치할 권고가 없다. 신뢰할 수 없는 입력을 직접 파싱하므로 새 권고를 계속 확인한다.
+  3. OWASP Dependency-Check나 GitHub Dependabot으로 정기 점검한다.
 
 ### KP-10 [Info] README와 실제 코드 불일치로 인한 오용 가능성
 
@@ -236,10 +254,29 @@
 - **통계 변화:** 반영 후 통계는 초안 High 1 / Medium 4 / Low 3 / Info 2(합계 10)에서 High 2 / Medium 2 / Low 6 / Info 2(합계 12)로 바뀌었다.
 - **재대조:** 1절 통계표, 요약 목록, 3절 상세 제목의 위험도를 다시 대조해 서로 일치함을 확인했다.
 
+### PR 리뷰 반영 (2026-12-22)
+
+[PR #56](https://github.com/juwonlee-dev/study-ai/pull/56) 리뷰를 KurbyPdf `74d3aed`, PDFBox 2.0.30 소스, OSV 조회 결과와 대조한 뒤 반영했다. 위험도와 건수는 바뀌지 않았다.
+
+| 항목 | 리뷰 지적 | 반영 |
+|---|---|---|
+| KP-01 | 검증 입력은 배포본이라 원본 해시를 다시 계산할 수 없다. | 배포본 해시를 원장에 저장해 비교하도록 고쳤다. |
+| KP-02 | 13~27바이트 블롭에서는 `ProviderException`이 날 수 있다. | 길이·JDK별 차이를 적고 `Exception`으로 잡도록 명시했다. |
+| KP-03 | BBox의 행 번호가 다르다. | 63행으로 고쳤다. |
+| KP-04 | 메모리는 `createInputStream()`의 필터 디코딩에서 먼저 고갈된다. | `MemoryUsageSetting` 상한을 주 방어, `streamToBytes` 상한을 보조 방어로 바꿨다. 위 2차 검토의 "길이 상한이 필수" 판단을 대체한다. |
+| KP-06 | 검증에도 32바이트를 강제하면 기존 문서를 검증할 수 없다. | 신규 삽입과 검증의 기준을 나눴다. |
+| KP-09 | 취약점 DB 조회 결과가 없고, Jackson은 계열 내 최신 패치로 해결되지 않는다. | 조회 결과·도달 가능성·계열별 최소 버전을 적었다. |
+| KP-09 | `implementation`으로 바꿔도 런타임 의존성은 남고, PDFBox는 공개 API에 노출된다. | 해당 권고를 뺐다. |
+| 6절 | 열람 암호와 소유자 암호의 경우를 나눠야 한다. | 경우별 결과로 나눠 적었다. |
+
 ## 6. 기타 관찰 사항 (집계 제외)
 
 실행 확인이 필요하거나 보안 영향이 작아 통계에서 제외한 항목이다.
 
-- **[추정]** 입력 PDF가 이미 암호화된 경우의 처리가 불명확하다. `KurbyPdf.java:21`은 암호 없이 `load`한다. 이때 userPassword를 주지 않으면, 암호화 사전이 남은 상태로 `save`(44행)하다 예외가 날 수 있다. 실행으로 확인하지 않았다.
+- 입력 PDF가 이미 암호화된 경우, 걸린 암호의 종류에 따라 결과가 다르다. `KurbyPdf.java:21`은 빈 암호로 `load`한다. KurbyPdf와 PDFBox 2.0.30 소스를 읽은 결과이며 실행으로 확인하지 않았다.
+  - 열람(user) 암호가 걸린 입력: 21행 `load`에서 `InvalidPasswordException`으로 끝난다(`StandardSecurityHandler.java:284`). `save`까지 가지 않는다.
+  - 열람 암호 없이 소유자(owner) 암호만 걸린 입력: `load`는 성공한다. 이후는 요청의 `userPassword`에 달렸다.
+    - 없으면 44행 `save`에서 `IllegalStateException`이 난다(`COSWriter.java:1388-1391`).
+    - 있으면 40행에서 새 보호 정책이 설정되어 이 예외는 나지 않는다.
 - `KeyUtil.randomOwnerPassword(len)`(`KeyUtil.java:17-27`)은 `len`을 검증하지 않는다. `len < 4`이면 4자가 생성되고, 음수이면 예외가 난다.
 - 검증기는 페이지 리소스의 XObject만 탐색한다(`PdfWatermarkInspector.java:51-60`). 현재 삽입 구조에서는 문제가 없지만, KP-03 조치와 함께 보완해야 한다.
