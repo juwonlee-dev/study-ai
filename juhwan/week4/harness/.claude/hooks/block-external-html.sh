@@ -3,6 +3,7 @@
 # 새로 쓰는 내용만 검사한다. (exit 2 = 도구 실행 차단, stderr는 Claude에게 전달)
 
 input=$(cat)
+command -v jq >/dev/null 2>&1 || { echo "R3 훅: jq가 없어 검사할 수 없으므로 쓰기를 막습니다. jq를 설치해 주세요." >&2; exit 2; }
 file_path=$(echo "$input" | jq -r '.tool_input.file_path // empty')
 
 case "$file_path" in
