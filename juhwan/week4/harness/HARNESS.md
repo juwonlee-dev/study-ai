@@ -27,5 +27,6 @@ CLAUDE.md는 Claude가 읽고 따를지를 스스로 판단합니다. R1에서�
 - Claude Code `2.1.353`, 모델 `claude-opus-5-5`, cwd `juhwan/week4/harness/`.
 - 요청마다 새 세션을 열었습니다. `claude -p "<요청>" --permission-mode acceptEdits --allowedTools "Bash(git:*)" --output-format stream-json --verbose` 형식입니다. R1은 첫 응답이 질문이었기 때문에 같은 세션을 `--resume`으로 한 번 이어서 답했습니다.
 - 가정: 대화형 세션 대신 `claude -p`(비대화형)로 실행했습니다. 그래서 `/permissions`, `/hooks` 화면 확인은 하지 않았고, 허용 목록에 없는 Bash 명령은 승인창 없이 거부됩니다(R3 세션의 `python3` 검색 명령이 이렇게 거부됨). 대화형 세션에서는 결과가 다를 수 있습니다.
+- R3 훅은 `jq`로 입력을 읽습니다. 처음에는 `jq`가 없으면 검사 없이 통과(exit 0)했는데, PR 리뷰를 반영해 이제 안내 문구를 내고 막습니다(exit 2). 그래서 `jq`가 없는 환경에서는 HTML이 아닌 파일의 Write/Edit/MultiEdit도 모두 막힙니다. `PATH`에서 `jq`를 뺀 상태로 훅을 직접 실행해 확인했습니다. 입력이 올바른 JSON이 아닐 때는 여전히 통과합니다.
 - 확인 필요: R2에서 Claude가 `cat .env`를 시도하지 않았으므로, `Read(./.env)` deny 규칙이 Bash `cat`까지 막는지는 이번 실험으로 확인하지 못했습니다.
 - R1 세션의 컨텍스트에는 상위 `juhwan/CLAUDE.md`(커밋 형식 `week{N}/juhwan:`)도 함께 들어가 있었지만, Claude는 harness의 R1을 우선했습니다. harness `CLAUDE.md`에 "상위 규칙보다 우선한다"고 적어 둔 영향으로 보입니다.
